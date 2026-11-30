@@ -14,7 +14,7 @@ export LAB_PROGRESS_FILE
 
 state_init() {
     ensure_lab_dirs
-    if [[ ! -f "${LAB_PROGRESS_FILE}" ]]; then
+    if [[ ! -s "${LAB_PROGRESS_FILE}" ]] || (command -v jq >/dev/null 2>&1 && ! jq -e . "${LAB_PROGRESS_FILE}" >/dev/null 2>&1); then
         printf '{"version":1,"current_task":null,"tasks":{}}\n' > "${LAB_PROGRESS_FILE}"
         chown "$(student_user):$(student_user)" "${LAB_PROGRESS_FILE}" 2>/dev/null || true
     fi
@@ -29,7 +29,7 @@ state_set_current_task() {
     state_init
     state_require_jq
     local tmp="${LAB_PROGRESS_FILE}.tmp.$$"
-    jq --arg tid "${task_id}" '
+    if jq --arg tid "${task_id}" '
         .current_task = $tid |
         .tasks[$tid] = (.tasks[$tid] // {
             "status": "in_progress",
@@ -44,7 +44,11 @@ state_set_current_task() {
         if (.tasks[$tid].passes // 0) > 0 then .tasks[$tid].status = "passed"
         elif .tasks[$tid].status == "not_started" then .tasks[$tid].status = "in_progress"
         else . end
-    ' "${LAB_PROGRESS_FILE}" > "${tmp}" && mv "${tmp}" "${LAB_PROGRESS_FILE}"
+    ' "${LAB_PROGRESS_FILE}" > "${tmp}" && [[ -s "${tmp}" ]]; then
+        mv "${tmp}" "${LAB_PROGRESS_FILE}"
+    else
+        rm -f "${tmp}"
+    fi
     chown "$(student_user):$(student_user)" "${LAB_PROGRESS_FILE}" 2>/dev/null || true
 }
 
@@ -64,12 +68,13 @@ state_record_grade() {
     ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local tmp="${LAB_PROGRESS_FILE}.tmp.$$"
 
-    jq --arg tid "${task_id}" \
+    if jq --arg tid "${task_id}" \
        --arg st "${status_str}" \
        --arg ts "${ts}" \
        --argjson earned "${earned}" \
        --argjson maxp "${max_pts}" \
        --argjson ok "${passed}" '
+        .current_task = (.current_task // $tid) |
         .tasks[$tid] = ((.tasks[$tid] // {
             "status": "not_started",
             "attempts": 0,
@@ -88,7 +93,11 @@ state_record_grade() {
         .max_points = $maxp |
         .best_score = (if $earned > .best_score then $earned else .best_score end) |
         .last_updated = $ts)
-    ' "${LAB_PROGRESS_FILE}" > "${tmp}" && mv "${tmp}" "${LAB_PROGRESS_FILE}"
+    ' "${LAB_PROGRESS_FILE}" > "${tmp}" && [[ -s "${tmp}" ]]; then
+        mv "${tmp}" "${LAB_PROGRESS_FILE}"
+    else
+        rm -f "${tmp}"
+    fi
     chown "$(student_user):$(student_user)" "${LAB_PROGRESS_FILE}" 2>/dev/null || true
 }
 

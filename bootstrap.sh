@@ -105,6 +105,9 @@ run_privileged chown -R root:root "${STUDENT_HOME}/apps"
 run_privileged chmod -R a+rX,u+w,go-w "${STUDENT_HOME}/apps"
 run_privileged chcon -Rt container_file_t "${STUDENT_HOME}/apps" >/dev/null 2>&1 || true
 run_privileged chown -R student:student "${STUDENT_HOME}/bin" "${STUDENT_HOME}/workspace"
+if [[ -d "${STUDENT_HOME}/.lab" ]]; then
+    run_privileged chown -R student:student "${STUDENT_HOME}/.lab"
+fi
 
 # 4. Start local container registries (:5000 HTTP, :5443 TLS, :5444 TLS+Auth)
 log_info "Starting local container registries (:5000 HTTP, :5443 TLS, :5444 TLS+htpasswd)..."
