@@ -82,6 +82,19 @@ run_privileged systemctl enable podman-restart.service >/dev/null 2>&1 || true
 getent group devshare >/dev/null 2>&1 || run_privileged groupadd -g 2460 devshare
 run_privileged usermod -aG devshare student >/dev/null 2>&1 || true
 
+# Ensure `systemctl --user` works even when entering `student` via `sudo -iu` or `su -`
+cat <<'EOF' | run_privileged tee /etc/profile.d/ex188-user-bus.sh >/dev/null
+if [ "$(id -u)" -ne 0 ]; then
+    if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$(id -u)" ]; then
+        export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    fi
+    if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "${XDG_RUNTIME_DIR:-}/bus" ]; then
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+    fi
+fi
+EOF
+run_privileged chmod 0644 /etc/profile.d/ex188-user-bus.sh
+
 # 3. Install lab suite to /opt/ex188-lab and expose `lab` CLI globally + in ~/bin
 INSTALL_DIR="/opt/ex188-lab"
 if [[ "${SCRIPT_DIR}" != "${INSTALL_DIR}" ]]; then

@@ -121,6 +121,16 @@ fi
 LAB_ACTIVE_DIR="${LAB_DATA_DIR}/active"
 export LAB_DATA_DIR LAB_ACTIVE_DIR
 
+# Ensure systemd --user works even when entering `student` via `sudo -iu` or `su -`
+if [[ "${EUID}" -ne 0 ]]; then
+    if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/${EUID}" ]]; then
+        export XDG_RUNTIME_DIR="/run/user/${EUID}"
+    fi
+    if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && -S "${XDG_RUNTIME_DIR:-}/bus" ]]; then
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+    fi
+fi
+
 # Copy a read-only vendor app into a writable student build directory (Red Hat exam style)
 stage_vendor_app() {
     local app="$1"
