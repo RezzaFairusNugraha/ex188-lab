@@ -8,6 +8,7 @@ seed_init "02-18"
 WORK="$(student_home)/workspace/02-18"
 rm -rf "${WORK}"
 mkdir -p "${WORK}/tmp_cf"
+podman rm -f tmp-0218-exp tmp-0218-cmt >/dev/null 2>&1 || true
 podman rmi -f localhost/mystery-{alpha,beta,gamma}:1.0 >/dev/null 2>&1 || true
 
 # 1. export/import -> mystery-alpha:1.0 (1 layer, history comment "imported from tarball", empty Config.Env except PATH)
