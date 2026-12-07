@@ -14,6 +14,7 @@ run_privileged mkdir -p "/etc/containers/certs.d/${REG_AUTH_HOST}"
 run_privileged install -m 0644 "${LAB_CERTS_DIR}/ca.crt" "/etc/containers/certs.d/${REG_AUTH_HOST}/ca.crt"
 
 TMP_A="$(mktemp)"
+printf '{}' > "${TMP_A}"
 podman login --authfile "${TMP_A}" -u student -p redhat123 "${REG_AUTH_HOST}" >/dev/null
 podman tag registry.access.redhat.com/ubi10/ubi-minimal:latest "${REG_AUTH_HOST}/sec/scanner:2.0"
 podman push --remove-signatures --authfile "${TMP_A}" "${REG_AUTH_HOST}/sec/scanner:2.0" >/dev/null

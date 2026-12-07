@@ -12,6 +12,7 @@ rm -rf "${WORK}"
 mkdir -p "${WORK}"
 
 AUTH_TMP="$(mktemp)"
+printf '{}' > "${AUTH_TMP}"
 run_privileged mkdir -p "/etc/containers/certs.d/${REG_AUTH_HOST}"
 run_privileged install -m 0644 "${LAB_CERTS_DIR}/ca.crt" "/etc/containers/certs.d/${REG_AUTH_HOST}/ca.crt"
 podman login --authfile "${AUTH_TMP}" -u student -p redhat123 "${REG_AUTH_HOST}" >/dev/null
