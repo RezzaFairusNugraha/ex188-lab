@@ -20,7 +20,7 @@ rm -f "${WORK}/exp.tar"
 
 # 2. commit -> mystery-beta:1.0 (base layers + 1 committed layer without Containerfile STEP history, Author="forensic-commit")
 podman run --name tmp-0218-cmt registry.access.redhat.com/ubi10/ubi-minimal:latest sh -c 'echo cmt > /etc/m'
-podman commit -m "manual-live-container-commit" tmp-0218-cmt localhost/mystery-beta:1.0 >/dev/null
+podman commit -f docker -m "manual-live-container-commit" tmp-0218-cmt localhost/mystery-beta:1.0 >/dev/null
 podman rm -f tmp-0218-cmt >/dev/null
 
 # 3. Containerfile + save/load -> mystery-gamma:1.0 (preserves "/bin/sh -c #(nop) ENV ..." Containerfile history)
