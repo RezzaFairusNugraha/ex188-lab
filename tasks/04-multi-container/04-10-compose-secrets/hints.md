@@ -1,8 +1,8 @@
 ## Level 1 — Nudge
-Map `source: compose_api_tok` -> `target: api_token` inside the service's `secrets:` array so `/run/secrets/api_token` matches `api-express`'s default path!
+Mount `compose_api_tok` using short-form `secrets: [compose_api_tok]` (since `podman-compose` does not support custom `target:` on `external: true` secrets) and point `API_TOKEN_FILE=/run/secrets/compose_api_tok`!
 
 ## Level 2 — Approach
-Create `compose_api_tok` via `printf 'ComposeSec_5520' | podman secret create compose_api_tok -`, write `compose.yaml` with `external: true`, and run `podman compose up -d`.
+Create `compose_api_tok` via `printf 'ComposeSec_5520' | podman secret create compose_api_tok -`, write `compose.yaml` with `external: true` and `API_TOKEN_FILE: /run/secrets/compose_api_tok`, and run `podman compose up -d`.
 
 ## Level 3 — Key Commands
 ```bash
@@ -16,9 +16,9 @@ services:
       - "3410:3000"
     environment:
       AUTH_REQUIRED: "true"
+      API_TOKEN_FILE: /run/secrets/compose_api_tok
     secrets:
-      - source: compose_api_tok
-        target: api_token
+      - compose_api_tok
 secrets:
   compose_api_tok:
     external: true

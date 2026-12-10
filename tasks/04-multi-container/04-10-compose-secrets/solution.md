@@ -11,9 +11,9 @@ services:
       - "3410:3000"
     environment:
       AUTH_REQUIRED: "true"
+      API_TOKEN_FILE: /run/secrets/compose_api_tok
     secrets:
-      - source: compose_api_tok
-        target: api_token
+      - compose_api_tok
 
 secrets:
   compose_api_tok:
@@ -24,7 +24,7 @@ cd /home/student/workspace/04-10 && podman compose up -d
 ```
 
 ## Explanation
-Long-form `secrets:` syntax (`source:` + `target:`) lets you mount Podman secret `compose_api_tok` at `/run/secrets/api_token` instead of `/run/secrets/compose_api_tok`.
+`podman-compose` mounts `compose_api_tok` at `/run/secrets/compose_api_tok`, and setting `API_TOKEN_FILE=/run/secrets/compose_api_tok` points `api-express` directly to that secret file (note: `podman-compose` v1.x rejects custom `target:` on `external: true` secrets).
 
 ## Common Mistakes
-- Using short-form `secrets: [compose_api_tok]`, which mounts `/run/secrets/compose_api_tok` instead of `/run/secrets/api_token` unless `API_TOKEN_FILE` is also overridden!
+- Using long-form `target: api_token` with `external: true` in `podman-compose` (`Custom name/target reference ... for mounted external secret ... is not supported`) or omitting `API_TOKEN_FILE`.
