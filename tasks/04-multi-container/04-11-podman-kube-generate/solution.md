@@ -4,6 +4,9 @@ podman kube generate -s \
   -f /home/student/workspace/04-11/exported-stack.yaml \
   export-source-pod
 
+# In Podman 5/6, -s omits hostPort from Pod ports; restore hostPort: 8411 for kube play
+sed -i '/containerPort: 8080/a\      hostPort: 8411' /home/student/workspace/04-11/exported-stack.yaml
+
 podman pod rm -f export-source-pod
 podman kube play /home/student/workspace/04-11/exported-stack.yaml
 ```
